@@ -1,0 +1,2414 @@
+advanced-shop
+├── coverage
+│   ├── block-navigation.js
+│   ├── features
+│   │   ├── auth
+│   │   │   ├── api
+│   │   │   ├── components
+│   │   │   └── pages
+│   │   ├── cart
+│   │   │   ├── components
+│   │   │   └── pages
+│   │   ├── checkout
+│   │   │   ├── hooks
+│   │   │   └── pages
+│   │   ├── common
+│   │   │   └── pages
+│   │   ├── products
+│   │   │   ├── api
+│   │   │   ├── components
+│   │   │   └── pages
+│   │   └── profile
+│   │       └── pages
+│   ├── prettify.js
+│   ├── shared
+│   │   └── components
+│   └── sorter.js
+├── eslint.config.js
+├── public
+├── src
+│   ├── App.tsx
+│   ├── app
+│   │   ├── AppRouter.tsx
+│   │   ├── hooks.ts
+│   │   └── store.ts
+│   ├── assets
+│   ├── data
+│   │   └── mockDb.ts
+│   ├── features
+│   │   ├── auth
+│   │   │   ├── __tests__
+│   │   │   │   └── authSlice.test.ts
+│   │   │   ├── api
+│   │   │   │   └── authApi.ts
+│   │   │   ├── authSlice.ts
+│   │   │   ├── components
+│   │   │   │   ├── LoginForm.tsx
+│   │   │   │   └── RegisterForm.tsx
+│   │   │   └── pages
+│   │   │       ├── LoginPage.tsx
+│   │   │       └── RegisterPage.tsx
+│   │   ├── cart
+│   │   │   ├── __tests__
+│   │   │   │   └── cartSlice.test.ts
+│   │   │   ├── cartSlice.ts
+│   │   │   ├── components
+│   │   │   │   └── CartSummary.tsx
+│   │   │   └── pages
+│   │   │       └── CartPage.tsx
+│   │   ├── checkout
+│   │   │   ├── __tests__
+│   │   │   │   ├── checkoutApi.test.ts
+│   │   │   │   └── useAsyncValidation.test.ts
+│   │   │   ├── api.ts
+│   │   │   ├── hooks
+│   │   │   │   └── useAsyncValidation.ts
+│   │   │   └── pages
+│   │   │       └── CheckoutPage.tsx
+│   │   ├── common
+│   │   │   └── pages
+│   │   │       └── NotFoundPage.tsx
+│   │   ├── orders
+│   │   │   └── pages
+│   │   │       └── OrderHistoryPage.tsx
+│   │   ├── products
+│   │   │   ├── __tests__
+│   │   │   │   └── productsSlice.test.ts
+│   │   │   ├── api
+│   │   │   │   ├── __tests__
+│   │   │   │   │   └── productsApi.test.ts
+│   │   │   │   └── productsApi.ts
+│   │   │   ├── components
+│   │   │   │   ├── ProductCard.tsx
+│   │   │   │   └── ProductGrid.tsx
+│   │   │   ├── pages
+│   │   │   │   ├── ProductCatalogPage.tsx
+│   │   │   │   ├── ProductDetailsPage.tsx
+│   │   │   │   └── ShopLayout.tsx
+│   │   │   └── productsSlice.ts
+│   │   └── profile
+│   │       └── pages
+│   │           └── ProfilePage.tsx
+│   ├── main.tsx
+│   ├── shared
+│   │   ├── components
+│   │   │   ├── AppLayout.tsx
+│   │   │   ├── ProtectedRoute.tsx
+│   │   │   └── __tests__
+│   │   │       └── ProtectedRoute.test.tsx
+│   │   ├── storage
+│   │   │   └── localStorage.ts
+│   │   └── types
+│   │       └── models.ts
+│   └── test
+│       └── setup.ts
+└── vite.config.ts
+
+
+// Files content
+
+
+--- eslint.config.js ---
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import tseslint from 'typescript-eslint'
+import { defineConfig, globalIgnores } from 'eslint/config'
+
+export default defineConfig([
+  globalIgnores(['dist', 'coverage']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.recommended,
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+    ],
+    languageOptions: {
+      ecmaVersion: 2020,
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+        ...globals.vitest,
+      },
+    },
+  },
+])
+
+
+--- vite.config.ts ---
+import { defineConfig } from 'vitest/config'
+import react from '@vitejs/plugin-react'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.ts',
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html'],
+      include: ['src/features/**/*.ts', 'src/features/**/*.tsx', 'src/shared/components/**/*.tsx'],
+    },
+  },
+})
+
+
+--- coverage/block-navigation.js ---
+/* eslint-disable */
+var jumpToCode = (function init() {
+    // Classes of code we would like to highlight in the file view
+    var missingCoverageClasses = ['.cbranch-no', '.cstat-no', '.fstat-no'];
+
+    // Elements to highlight in the file listing view
+    var fileListingElements = ['td.pct.low'];
+
+    // We don't want to select elements that are direct descendants of another match
+    var notSelector = ':not(' + missingCoverageClasses.join('):not(') + ') > '; // becomes `:not(a):not(b) > `
+
+    // Selector that finds elements on the page to which we can jump
+    var selector =
+        fileListingElements.join(', ') +
+        ', ' +
+        notSelector +
+        missingCoverageClasses.join(', ' + notSelector); // becomes `:not(a):not(b) > a, :not(a):not(b) > b`
+
+    // The NodeList of matching elements
+    var missingCoverageElements = document.querySelectorAll(selector);
+
+    var currentIndex;
+
+    function toggleClass(index) {
+        missingCoverageElements
+            .item(currentIndex)
+            .classList.remove('highlighted');
+        missingCoverageElements.item(index).classList.add('highlighted');
+    }
+
+    function makeCurrent(index) {
+        toggleClass(index);
+        currentIndex = index;
+        missingCoverageElements.item(index).scrollIntoView({
+            behavior: 'smooth',
+            block: 'center',
+            inline: 'center'
+        });
+    }
+
+    function goToPrevious() {
+        var nextIndex = 0;
+        if (typeof currentIndex !== 'number' || currentIndex === 0) {
+            nextIndex = missingCoverageElements.length - 1;
+        } else if (missingCoverageElements.length > 1) {
+            nextIndex = currentIndex - 1;
+        }
+
+        makeCurrent(nextIndex);
+    }
+
+    function goToNext() {
+        var nextIndex = 0;
+
+        if (
+            typeof currentIndex === 'number' &&
+            currentIndex < missingCoverageElements.length - 1
+        ) {
+            nextIndex = currentIndex + 1;
+        }
+
+        makeCurrent(nextIndex);
+    }
+
+    return function jump(event) {
+        if (
+            document.getElementById('fileSearch') === document.activeElement &&
+            document.activeElement != null
+        ) {
+            // if we're currently focused on the search input, we don't want to navigate
+            return;
+        }
+
+        switch (event.which) {
+            case 78: // n
+            case 74: // j
+                goToNext();
+                break;
+            case 66: // b
+            case 75: // k
+            case 80: // p
+                goToPrevious();
+                break;
+        }
+    };
+})();
+window.addEventListener('keydown', jumpToCode);
+
+
+--- coverage/prettify.js ---
+/* eslint-disable */
+window.PR_SHOULD_USE_CONTINUATION=true;(function(){var h=["break,continue,do,else,for,if,return,while"];var u=[h,"auto,case,char,const,default,double,enum,extern,float,goto,int,long,register,short,signed,sizeof,static,struct,switch,typedef,union,unsigned,void,volatile"];var p=[u,"catch,class,delete,false,import,new,operator,private,protected,public,this,throw,true,try,typeof"];var l=[p,"alignof,align_union,asm,axiom,bool,concept,concept_map,const_cast,constexpr,decltype,dynamic_cast,explicit,export,friend,inline,late_check,mutable,namespace,nullptr,reinterpret_cast,static_assert,static_cast,template,typeid,typename,using,virtual,where"];var x=[p,"abstract,boolean,byte,extends,final,finally,implements,import,instanceof,null,native,package,strictfp,super,synchronized,throws,transient"];var R=[x,"as,base,by,checked,decimal,delegate,descending,dynamic,event,fixed,foreach,from,group,implicit,in,interface,internal,into,is,lock,object,out,override,orderby,params,partial,readonly,ref,sbyte,sealed,stackalloc,string,select,uint,ulong,unchecked,unsafe,ushort,var"];var r="all,and,by,catch,class,else,extends,false,finally,for,if,in,is,isnt,loop,new,no,not,null,of,off,on,or,return,super,then,true,try,unless,until,when,while,yes";var w=[p,"debugger,eval,export,function,get,null,set,undefined,var,with,Infinity,NaN"];var s="caller,delete,die,do,dump,elsif,eval,exit,foreach,for,goto,if,import,last,local,my,next,no,our,print,package,redo,require,sub,undef,unless,until,use,wantarray,while,BEGIN,END";var I=[h,"and,as,assert,class,def,del,elif,except,exec,finally,from,global,import,in,is,lambda,nonlocal,not,or,pass,print,raise,try,with,yield,False,True,None"];var f=[h,"alias,and,begin,case,class,def,defined,elsif,end,ensure,false,in,module,next,nil,not,or,redo,rescue,retry,self,super,then,true,undef,unless,until,when,yield,BEGIN,END"];var H=[h,"case,done,elif,esac,eval,fi,function,in,local,set,then,until"];var A=[l,R,w,s+I,f,H];var e=/^(DIR|FILE|vector|(de|priority_)?queue|list|stack|(const_)?iterator|(multi)?(set|map)|bitset|u?(int|float)\d*)/;var C="str";var z="kwd";var j="com";var O="typ";var G="lit";var L="pun";var F="pln";var m="tag";var E="dec";var J="src";var P="atn";var n="atv";var N="nocode";var M="(?:^^\\.?|[+-]|\\!|\\!=|\\!==|\\#|\\%|\\%=|&|&&|&&=|&=|\\(|\\*|\\*=|\\+=|\\,|\\-=|\\->|\\/|\\/=|:|::|\\;|<|<<|<<=|<=|=|==|===|>|>=|>>|>>=|>>>|>>>=|\\?|\\@|\\[|\\^|\\^=|\\^\\^|\\^\\^=|\\{|\\||\\|=|\\|\\||\\|\\|=|\\~|break|case|continue|delete|do|else|finally|instanceof|return|throw|try|typeof)\\s*";function k(Z){var ad=0;var S=false;var ac=false;for(var V=0,U=Z.length;V<U;++V){var ae=Z[V];if(ae.ignoreCase){ac=true}else{if(/[a-z]/i.test(ae.source.replace(/\\u[0-9a-f]{4}|\\x[0-9a-f]{2}|\\[^ux]/gi,""))){S=true;ac=false;break}}}var Y={b:8,t:9,n:10,v:11,f:12,r:13};function ab(ah){var ag=ah.charCodeAt(0);if(ag!==92){return ag}var af=ah.charAt(1);ag=Y[af];if(ag){return ag}else{if("0"<=af&&af<="7"){return parseInt(ah.substring(1),8)}else{if(af==="u"||af==="x"){return parseInt(ah.substring(2),16)}else{return ah.charCodeAt(1)}}}}function T(af){if(af<32){return(af<16?"\\x0":"\\x")+af.toString(16)}var ag=String.fromCharCode(af);if(ag==="\\"||ag==="-"||ag==="["||ag==="]"){ag="\\"+ag}return ag}function X(am){var aq=am.substring(1,am.length-1).match(new RegExp("\\\\u[0-9A-Fa-f]{4}|\\\\x[0-9A-Fa-f]{2}|\\\\[0-3][0-7]{0,2}|\\\\[0-7]{1,2}|\\\\[\\s\\S]|-|[^-\\\\]","g"));var ak=[];var af=[];var ao=aq[0]==="^";for(var ar=ao?1:0,aj=aq.length;ar<aj;++ar){var ah=aq[ar];if(/\\[bdsw]/i.test(ah)){ak.push(ah)}else{var ag=ab(ah);var al;if(ar+2<aj&&"-"===aq[ar+1]){al=ab(aq[ar+2]);ar+=2}else{al=ag}af.push([ag,al]);if(!(al<65||ag>122)){if(!(al<65||ag>90)){af.push([Math.max(65,ag)|32,Math.min(al,90)|32])}if(!(al<97||ag>122)){af.push([Math.max(97,ag)&~32,Math.min(al,122)&~32])}}}}af.sort(function(av,au){return(av[0]-au[0])||(au[1]-av[1])});var ai=[];var ap=[NaN,NaN];for(var ar=0;ar<af.length;++ar){var at=af[ar];if(at[0]<=ap[1]+1){ap[1]=Math.max(ap[1],at[1])}else{ai.push(ap=at)}}var an=["["];if(ao){an.push("^")}an.push.apply(an,ak);for(var ar=0;ar<ai.length;++ar){var at=ai[ar];an.push(T(at[0]));if(at[1]>at[0]){if(at[1]+1>at[0]){an.push("-")}an.push(T(at[1]))}}an.push("]");return an.join("")}function W(al){var aj=al.source.match(new RegExp("(?:\\[(?:[^\\x5C\\x5D]|\\\\[\\s\\S])*\\]|\\\\u[A-Fa-f0-9]{4}|\\\\x[A-Fa-f0-9]{2}|\\\\[0-9]+|\\\\[^ux0-9]|\\(\\?[:!=]|[\\(\\)\\^]|[^\\x5B\\x5C\\(\\)\\^]+)","g"));var ah=aj.length;var an=[];for(var ak=0,am=0;ak<ah;++ak){var ag=aj[ak];if(ag==="("){++am}else{if("\\"===ag.charAt(0)){var af=+ag.substring(1);if(af&&af<=am){an[af]=-1}}}}for(var ak=1;ak<an.length;++ak){if(-1===an[ak]){an[ak]=++ad}}for(var ak=0,am=0;ak<ah;++ak){var ag=aj[ak];if(ag==="("){++am;if(an[am]===undefined){aj[ak]="(?:"}}else{if("\\"===ag.charAt(0)){var af=+ag.substring(1);if(af&&af<=am){aj[ak]="\\"+an[am]}}}}for(var ak=0,am=0;ak<ah;++ak){if("^"===aj[ak]&&"^"!==aj[ak+1]){aj[ak]=""}}if(al.ignoreCase&&S){for(var ak=0;ak<ah;++ak){var ag=aj[ak];var ai=ag.charAt(0);if(ag.length>=2&&ai==="["){aj[ak]=X(ag)}else{if(ai!=="\\"){aj[ak]=ag.replace(/[a-zA-Z]/g,function(ao){var ap=ao.charCodeAt(0);return"["+String.fromCharCode(ap&~32,ap|32)+"]"})}}}}return aj.join("")}var aa=[];for(var V=0,U=Z.length;V<U;++V){var ae=Z[V];if(ae.global||ae.multiline){throw new Error(""+ae)}aa.push("(?:"+W(ae)+")")}return new RegExp(aa.join("|"),ac?"gi":"g")}function a(V){var U=/(?:^|\s)nocode(?:\s|$)/;var X=[];var T=0;var Z=[];var W=0;var S;if(V.currentStyle){S=V.currentStyle.whiteSpace}else{if(window.getComputedStyle){S=document.defaultView.getComputedStyle(V,null).getPropertyValue("white-space")}}var Y=S&&"pre"===S.substring(0,3);function aa(ab){switch(ab.nodeType){case 1:if(U.test(ab.className)){return}for(var ae=ab.firstChild;ae;ae=ae.nextSibling){aa(ae)}var ad=ab.nodeName;if("BR"===ad||"LI"===ad){X[W]="\n";Z[W<<1]=T++;Z[(W++<<1)|1]=ab}break;case 3:case 4:var ac=ab.nodeValue;if(ac.length){if(!Y){ac=ac.replace(/[ \t\r\n]+/g," ")}else{ac=ac.replace(/\r\n?/g,"\n")}X[W]=ac;Z[W<<1]=T;T+=ac.length;Z[(W++<<1)|1]=ab}break}}aa(V);return{sourceCode:X.join("").replace(/\n$/,""),spans:Z}}function B(S,U,W,T){if(!U){return}var V={sourceCode:U,basePos:S};W(V);T.push.apply(T,V.decorations)}var v=/\S/;function o(S){var V=undefined;for(var U=S.firstChild;U;U=U.nextSibling){var T=U.nodeType;V=(T===1)?(V?S:U):(T===3)?(v.test(U.nodeValue)?S:V):V}return V===S?undefined:V}function g(U,T){var S={};var V;(function(){var ad=U.concat(T);var ah=[];var ag={};for(var ab=0,Z=ad.length;ab<Z;++ab){var Y=ad[ab];var ac=Y[3];if(ac){for(var ae=ac.length;--ae>=0;){S[ac.charAt(ae)]=Y}}var af=Y[1];var aa=""+af;if(!ag.hasOwnProperty(aa)){ah.push(af);ag[aa]=null}}ah.push(/[\0-\uffff]/);V=k(ah)})();var X=T.length;var W=function(ah){var Z=ah.sourceCode,Y=ah.basePos;var ad=[Y,F];var af=0;var an=Z.match(V)||[];var aj={};for(var ae=0,aq=an.length;ae<aq;++ae){var ag=an[ae];var ap=aj[ag];var ai=void 0;var am;if(typeof ap==="string"){am=false}else{var aa=S[ag.charAt(0)];if(aa){ai=ag.match(aa[1]);ap=aa[0]}else{for(var ao=0;ao<X;++ao){aa=T[ao];ai=ag.match(aa[1]);if(ai){ap=aa[0];break}}if(!ai){ap=F}}am=ap.length>=5&&"lang-"===ap.substring(0,5);if(am&&!(ai&&typeof ai[1]==="string")){am=false;ap=J}if(!am){aj[ag]=ap}}var ab=af;af+=ag.length;if(!am){ad.push(Y+ab,ap)}else{var al=ai[1];var ak=ag.indexOf(al);var ac=ak+al.length;if(ai[2]){ac=ag.length-ai[2].length;ak=ac-al.length}var ar=ap.substring(5);B(Y+ab,ag.substring(0,ak),W,ad);B(Y+ab+ak,al,q(ar,al),ad);B(Y+ab+ac,ag.substring(ac),W,ad)}}ah.decorations=ad};return W}function i(T){var W=[],S=[];if(T.tripleQuotedStrings){W.push([C,/^(?:\'\'\'(?:[^\'\\]|\\[\s\S]|\'{1,2}(?=[^\']))*(?:\'\'\'|$)|\"\"\"(?:[^\"\\]|\\[\s\S]|\"{1,2}(?=[^\"]))*(?:\"\"\"|$)|\'(?:[^\\\']|\\[\s\S])*(?:\'|$)|\"(?:[^\\\"]|\\[\s\S])*(?:\"|$))/,null,"'\""])}else{if(T.multiLineStrings){W.push([C,/^(?:\'(?:[^\\\']|\\[\s\S])*(?:\'|$)|\"(?:[^\\\"]|\\[\s\S])*(?:\"|$)|\`(?:[^\\\`]|\\[\s\S])*(?:\`|$))/,null,"'\"`"])}else{W.push([C,/^(?:\'(?:[^\\\'\r\n]|\\.)*(?:\'|$)|\"(?:[^\\\"\r\n]|\\.)*(?:\"|$))/,null,"\"'"])}}if(T.verbatimStrings){S.push([C,/^@\"(?:[^\"]|\"\")*(?:\"|$)/,null])}var Y=T.hashComments;if(Y){if(T.cStyleComments){if(Y>1){W.push([j,/^#(?:##(?:[^#]|#(?!##))*(?:###|$)|.*)/,null,"#"])}else{W.push([j,/^#(?:(?:define|elif|else|endif|error|ifdef|include|ifndef|line|pragma|undef|warning)\b|[^\r\n]*)/,null,"#"])}S.push([C,/^<(?:(?:(?:\.\.\/)*|\/?)(?:[\w-]+(?:\/[\w-]+)+)?[\w-]+\.h|[a-z]\w*)>/,null])}else{W.push([j,/^#[^\r\n]*/,null,"#"])}}if(T.cStyleComments){S.push([j,/^\/\/[^\r\n]*/,null]);S.push([j,/^\/\*[\s\S]*?(?:\*\/|$)/,null])}if(T.regexLiterals){var X=("/(?=[^/*])(?:[^/\\x5B\\x5C]|\\x5C[\\s\\S]|\\x5B(?:[^\\x5C\\x5D]|\\x5C[\\s\\S])*(?:\\x5D|$))+/");S.push(["lang-regex",new RegExp("^"+M+"("+X+")")])}var V=T.types;if(V){S.push([O,V])}var U=(""+T.keywords).replace(/^ | $/g,"");if(U.length){S.push([z,new RegExp("^(?:"+U.replace(/[\s,]+/g,"|")+")\\b"),null])}W.push([F,/^\s+/,null," \r\n\t\xA0"]);S.push([G,/^@[a-z_$][a-z_$@0-9]*/i,null],[O,/^(?:[@_]?[A-Z]+[a-z][A-Za-z_$@0-9]*|\w+_t\b)/,null],[F,/^[a-z_$][a-z_$@0-9]*/i,null],[G,new RegExp("^(?:0x[a-f0-9]+|(?:\\d(?:_\\d+)*\\d*(?:\\.\\d*)?|\\.\\d\\+)(?:e[+\\-]?\\d+)?)[a-z]*","i"),null,"0123456789"],[F,/^\\[\s\S]?/,null],[L,/^.[^\s\w\.$@\'\"\`\/\#\\]*/,null]);return g(W,S)}var K=i({keywords:A,hashComments:true,cStyleComments:true,multiLineStrings:true,regexLiterals:true});function Q(V,ag){var U=/(?:^|\s)nocode(?:\s|$)/;var ab=/\r\n?|\n/;var ac=V.ownerDocument;var S;if(V.currentStyle){S=V.currentStyle.whiteSpace}else{if(window.getComputedStyle){S=ac.defaultView.getComputedStyle(V,null).getPropertyValue("white-space")}}var Z=S&&"pre"===S.substring(0,3);var af=ac.createElement("LI");while(V.firstChild){af.appendChild(V.firstChild)}var W=[af];function ae(al){switch(al.nodeType){case 1:if(U.test(al.className)){break}if("BR"===al.nodeName){ad(al);if(al.parentNode){al.parentNode.removeChild(al)}}else{for(var an=al.firstChild;an;an=an.nextSibling){ae(an)}}break;case 3:case 4:if(Z){var am=al.nodeValue;var aj=am.match(ab);if(aj){var ai=am.substring(0,aj.index);al.nodeValue=ai;var ah=am.substring(aj.index+aj[0].length);if(ah){var ak=al.parentNode;ak.insertBefore(ac.createTextNode(ah),al.nextSibling)}ad(al);if(!ai){al.parentNode.removeChild(al)}}}break}}function ad(ak){while(!ak.nextSibling){ak=ak.parentNode;if(!ak){return}}function ai(al,ar){var aq=ar?al.cloneNode(false):al;var ao=al.parentNode;if(ao){var ap=ai(ao,1);var an=al.nextSibling;ap.appendChild(aq);for(var am=an;am;am=an){an=am.nextSibling;ap.appendChild(am)}}return aq}var ah=ai(ak.nextSibling,0);for(var aj;(aj=ah.parentNode)&&aj.nodeType===1;){ah=aj}W.push(ah)}for(var Y=0;Y<W.length;++Y){ae(W[Y])}if(ag===(ag|0)){W[0].setAttribute("value",ag)}var aa=ac.createElement("OL");aa.className="linenums";var X=Math.max(0,((ag-1))|0)||0;for(var Y=0,T=W.length;Y<T;++Y){af=W[Y];af.className="L"+((Y+X)%10);if(!af.firstChild){af.appendChild(ac.createTextNode("\xA0"))}aa.appendChild(af)}V.appendChild(aa)}function D(ac){var aj=/\bMSIE\b/.test(navigator.userAgent);var am=/\n/g;var al=ac.sourceCode;var an=al.length;var V=0;var aa=ac.spans;var T=aa.length;var ah=0;var X=ac.decorations;var Y=X.length;var Z=0;X[Y]=an;var ar,aq;for(aq=ar=0;aq<Y;){if(X[aq]!==X[aq+2]){X[ar++]=X[aq++];X[ar++]=X[aq++]}else{aq+=2}}Y=ar;for(aq=ar=0;aq<Y;){var at=X[aq];var ab=X[aq+1];var W=aq+2;while(W+2<=Y&&X[W+1]===ab){W+=2}X[ar++]=at;X[ar++]=ab;aq=W}Y=X.length=ar;var ae=null;while(ah<T){var af=aa[ah];var S=aa[ah+2]||an;var ag=X[Z];var ap=X[Z+2]||an;var W=Math.min(S,ap);var ak=aa[ah+1];var U;if(ak.nodeType!==1&&(U=al.substring(V,W))){if(aj){U=U.replace(am,"\r")}ak.nodeValue=U;var ai=ak.ownerDocument;var ao=ai.createElement("SPAN");ao.className=X[Z+1];var ad=ak.parentNode;ad.replaceChild(ao,ak);ao.appendChild(ak);if(V<S){aa[ah+1]=ak=ai.createTextNode(al.substring(W,S));ad.insertBefore(ak,ao.nextSibling)}}V=W;if(V>=S){ah+=2}if(V>=ap){Z+=2}}}var t={};function c(U,V){for(var S=V.length;--S>=0;){var T=V[S];if(!t.hasOwnProperty(T)){t[T]=U}else{if(window.console){console.warn("cannot override language handler %s",T)}}}}function q(T,S){if(!(T&&t.hasOwnProperty(T))){T=/^\s*</.test(S)?"default-markup":"default-code"}return t[T]}c(K,["default-code"]);c(g([],[[F,/^[^<?]+/],[E,/^<!\w[^>]*(?:>|$)/],[j,/^<\!--[\s\S]*?(?:-\->|$)/],["lang-",/^<\?([\s\S]+?)(?:\?>|$)/],["lang-",/^<%([\s\S]+?)(?:%>|$)/],[L,/^(?:<[%?]|[%?]>)/],["lang-",/^<xmp\b[^>]*>([\s\S]+?)<\/xmp\b[^>]*>/i],["lang-js",/^<script\b[^>]*>([\s\S]*?)(<\/script\b[^>]*>)/i],["lang-css",/^<style\b[^>]*>([\s\S]*?)(<\/style\b[^>]*>)/i],["lang-in.tag",/^(<\/?[a-z][^<>]*>)/i]]),["default-markup","htm","html","mxml","xhtml","xml","xsl"]);c(g([[F,/^[\s]+/,null," \t\r\n"],[n,/^(?:\"[^\"]*\"?|\'[^\']*\'?)/,null,"\"'"]],[[m,/^^<\/?[a-z](?:[\w.:-]*\w)?|\/?>$/i],[P,/^(?!style[\s=]|on)[a-z](?:[\w:-]*\w)?/i],["lang-uq.val",/^=\s*([^>\'\"\s]*(?:[^>\'\"\s\/]|\/(?=\s)))/],[L,/^[=<>\/]+/],["lang-js",/^on\w+\s*=\s*\"([^\"]+)\"/i],["lang-js",/^on\w+\s*=\s*\'([^\']+)\'/i],["lang-js",/^on\w+\s*=\s*([^\"\'>\s]+)/i],["lang-css",/^style\s*=\s*\"([^\"]+)\"/i],["lang-css",/^style\s*=\s*\'([^\']+)\'/i],["lang-css",/^style\s*=\s*([^\"\'>\s]+)/i]]),["in.tag"]);c(g([],[[n,/^[\s\S]+/]]),["uq.val"]);c(i({keywords:l,hashComments:true,cStyleComments:true,types:e}),["c","cc","cpp","cxx","cyc","m"]);c(i({keywords:"null,true,false"}),["json"]);c(i({keywords:R,hashComments:true,cStyleComments:true,verbatimStrings:true,types:e}),["cs"]);c(i({keywords:x,cStyleComments:true}),["java"]);c(i({keywords:H,hashComments:true,multiLineStrings:true}),["bsh","csh","sh"]);c(i({keywords:I,hashComments:true,multiLineStrings:true,tripleQuotedStrings:true}),["cv","py"]);c(i({keywords:s,hashComments:true,multiLineStrings:true,regexLiterals:true}),["perl","pl","pm"]);c(i({keywords:f,hashComments:true,multiLineStrings:true,regexLiterals:true}),["rb"]);c(i({keywords:w,cStyleComments:true,regexLiterals:true}),["js"]);c(i({keywords:r,hashComments:3,cStyleComments:true,multilineStrings:true,tripleQuotedStrings:true,regexLiterals:true}),["coffee"]);c(g([],[[C,/^[\s\S]+/]]),["regex"]);function d(V){var U=V.langExtension;try{var S=a(V.sourceNode);var T=S.sourceCode;V.sourceCode=T;V.spans=S.spans;V.basePos=0;q(U,T)(V);D(V)}catch(W){if("console" in window){console.log(W&&W.stack?W.stack:W)}}}function y(W,V,U){var S=document.createElement("PRE");S.innerHTML=W;if(U){Q(S,U)}var T={langExtension:V,numberLines:U,sourceNode:S};d(T);return S.innerHTML}function b(ad){function Y(af){return document.getElementsByTagName(af)}var ac=[Y("pre"),Y("code"),Y("xmp")];var T=[];for(var aa=0;aa<ac.length;++aa){for(var Z=0,V=ac[aa].length;Z<V;++Z){T.push(ac[aa][Z])}}ac=null;var W=Date;if(!W.now){W={now:function(){return +(new Date)}}}var X=0;var S;var ab=/\blang(?:uage)?-([\w.]+)(?!\S)/;var ae=/\bprettyprint\b/;function U(){var ag=(window.PR_SHOULD_USE_CONTINUATION?W.now()+250:Infinity);for(;X<T.length&&W.now()<ag;X++){var aj=T[X];var ai=aj.className;if(ai.indexOf("prettyprint")>=0){var ah=ai.match(ab);var am;if(!ah&&(am=o(aj))&&"CODE"===am.tagName){ah=am.className.match(ab)}if(ah){ah=ah[1]}var al=false;for(var ak=aj.parentNode;ak;ak=ak.parentNode){if((ak.tagName==="pre"||ak.tagName==="code"||ak.tagName==="xmp")&&ak.className&&ak.className.indexOf("prettyprint")>=0){al=true;break}}if(!al){var af=aj.className.match(/\blinenums\b(?::(\d+))?/);af=af?af[1]&&af[1].length?+af[1]:true:false;if(af){Q(aj,af)}S={langExtension:ah,sourceNode:aj,numberLines:af};d(S)}}}if(X<T.length){setTimeout(U,250)}else{if(ad){ad()}}}U()}window.prettyPrintOne=y;window.prettyPrint=b;window.PR={createSimpleLexer:g,registerLangHandler:c,sourceDecorator:i,PR_ATTRIB_NAME:P,PR_ATTRIB_VALUE:n,PR_COMMENT:j,PR_DECLARATION:E,PR_KEYWORD:z,PR_LITERAL:G,PR_NOCODE:N,PR_PLAIN:F,PR_PUNCTUATION:L,PR_SOURCE:J,PR_STRING:C,PR_TAG:m,PR_TYPE:O}})();PR.registerLangHandler(PR.createSimpleLexer([],[[PR.PR_DECLARATION,/^<!\w[^>]*(?:>|$)/],[PR.PR_COMMENT,/^<\!--[\s\S]*?(?:-\->|$)/],[PR.PR_PUNCTUATION,/^(?:<[%?]|[%?]>)/],["lang-",/^<\?([\s\S]+?)(?:\?>|$)/],["lang-",/^<%([\s\S]+?)(?:%>|$)/],["lang-",/^<xmp\b[^>]*>([\s\S]+?)<\/xmp\b[^>]*>/i],["lang-handlebars",/^<script\b[^>]*type\s*=\s*['"]?text\/x-handlebars-template['"]?\b[^>]*>([\s\S]*?)(<\/script\b[^>]*>)/i],["lang-js",/^<script\b[^>]*>([\s\S]*?)(<\/script\b[^>]*>)/i],["lang-css",/^<style\b[^>]*>([\s\S]*?)(<\/style\b[^>]*>)/i],["lang-in.tag",/^(<\/?[a-z][^<>]*>)/i],[PR.PR_DECLARATION,/^{{[#^>/]?\s*[\w.][^}]*}}/],[PR.PR_DECLARATION,/^{{&?\s*[\w.][^}]*}}/],[PR.PR_DECLARATION,/^{{{>?\s*[\w.][^}]*}}}/],[PR.PR_COMMENT,/^{{![^}]*}}/]]),["handlebars","hbs"]);PR.registerLangHandler(PR.createSimpleLexer([[PR.PR_PLAIN,/^[ \t\r\n\f]+/,null," \t\r\n\f"]],[[PR.PR_STRING,/^\"(?:[^\n\r\f\\\"]|\\(?:\r\n?|\n|\f)|\\[\s\S])*\"/,null],[PR.PR_STRING,/^\'(?:[^\n\r\f\\\']|\\(?:\r\n?|\n|\f)|\\[\s\S])*\'/,null],["lang-css-str",/^url\(([^\)\"\']*)\)/i],[PR.PR_KEYWORD,/^(?:url|rgb|\!important|@import|@page|@media|@charset|inherit)(?=[^\-\w]|$)/i,null],["lang-css-kw",/^(-?(?:[_a-z]|(?:\\[0-9a-f]+ ?))(?:[_a-z0-9\-]|\\(?:\\[0-9a-f]+ ?))*)\s*:/i],[PR.PR_COMMENT,/^\/\*[^*]*\*+(?:[^\/*][^*]*\*+)*\//],[PR.PR_COMMENT,/^(?:<!--|-->)/],[PR.PR_LITERAL,/^(?:\d+|\d*\.\d+)(?:%|[a-z]+)?/i],[PR.PR_LITERAL,/^#(?:[0-9a-f]{3}){1,2}/i],[PR.PR_PLAIN,/^-?(?:[_a-z]|(?:\\[\da-f]+ ?))(?:[_a-z\d\-]|\\(?:\\[\da-f]+ ?))*/i],[PR.PR_PUNCTUATION,/^[^\s\w\'\"]+/]]),["css"]);PR.registerLangHandler(PR.createSimpleLexer([],[[PR.PR_KEYWORD,/^-?(?:[_a-z]|(?:\\[\da-f]+ ?))(?:[_a-z\d\-]|\\(?:\\[\da-f]+ ?))*/i]]),["css-kw"]);PR.registerLangHandler(PR.createSimpleLexer([],[[PR.PR_STRING,/^[^\)\"\']+/]]),["css-str"]);
+
+
+--- coverage/sorter.js ---
+/* eslint-disable */
+var addSorting = (function() {
+    'use strict';
+    var cols,
+        currentSort = {
+            index: 0,
+            desc: false
+        };
+
+    // returns the summary table element
+    function getTable() {
+        return document.querySelector('.coverage-summary');
+    }
+    // returns the thead element of the summary table
+    function getTableHeader() {
+        return getTable().querySelector('thead tr');
+    }
+    // returns the tbody element of the summary table
+    function getTableBody() {
+        return getTable().querySelector('tbody');
+    }
+    // returns the th element for nth column
+    function getNthColumn(n) {
+        return getTableHeader().querySelectorAll('th')[n];
+    }
+
+    function onFilterInput() {
+        const searchValue = document.getElementById('fileSearch').value;
+        const rows = document.getElementsByTagName('tbody')[0].children;
+
+        // Try to create a RegExp from the searchValue. If it fails (invalid regex),
+        // it will be treated as a plain text search
+        let searchRegex;
+        try {
+            searchRegex = new RegExp(searchValue, 'i'); // 'i' for case-insensitive
+        } catch (error) {
+            searchRegex = null;
+        }
+
+        for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            let isMatch = false;
+
+            if (searchRegex) {
+                // If a valid regex was created, use it for matching
+                isMatch = searchRegex.test(row.textContent);
+            } else {
+                // Otherwise, fall back to the original plain text search
+                isMatch = row.textContent
+                    .toLowerCase()
+                    .includes(searchValue.toLowerCase());
+            }
+
+            row.style.display = isMatch ? '' : 'none';
+        }
+    }
+
+    // loads the search box
+    function addSearchBox() {
+        var template = document.getElementById('filterTemplate');
+        var templateClone = template.content.cloneNode(true);
+        templateClone.getElementById('fileSearch').oninput = onFilterInput;
+        template.parentElement.appendChild(templateClone);
+    }
+
+    // loads all columns
+    function loadColumns() {
+        var colNodes = getTableHeader().querySelectorAll('th'),
+            colNode,
+            cols = [],
+            col,
+            i;
+
+        for (i = 0; i < colNodes.length; i += 1) {
+            colNode = colNodes[i];
+            col = {
+                key: colNode.getAttribute('data-col'),
+                sortable: !colNode.getAttribute('data-nosort'),
+                type: colNode.getAttribute('data-type') || 'string'
+            };
+            cols.push(col);
+            if (col.sortable) {
+                col.defaultDescSort = col.type === 'number';
+                colNode.innerHTML =
+                    colNode.innerHTML + '<span class="sorter"></span>';
+            }
+        }
+        return cols;
+    }
+    // attaches a data attribute to every tr element with an object
+    // of data values keyed by column name
+    function loadRowData(tableRow) {
+        var tableCols = tableRow.querySelectorAll('td'),
+            colNode,
+            col,
+            data = {},
+            i,
+            val;
+        for (i = 0; i < tableCols.length; i += 1) {
+            colNode = tableCols[i];
+            col = cols[i];
+            val = colNode.getAttribute('data-value');
+            if (col.type === 'number') {
+                val = Number(val);
+            }
+            data[col.key] = val;
+        }
+        return data;
+    }
+    // loads all row data
+    function loadData() {
+        var rows = getTableBody().querySelectorAll('tr'),
+            i;
+
+        for (i = 0; i < rows.length; i += 1) {
+            rows[i].data = loadRowData(rows[i]);
+        }
+    }
+    // sorts the table using the data for the ith column
+    function sortByIndex(index, desc) {
+        var key = cols[index].key,
+            sorter = function(a, b) {
+                a = a.data[key];
+                b = b.data[key];
+                return a < b ? -1 : a > b ? 1 : 0;
+            },
+            finalSorter = sorter,
+            tableBody = document.querySelector('.coverage-summary tbody'),
+            rowNodes = tableBody.querySelectorAll('tr'),
+            rows = [],
+            i;
+
+        if (desc) {
+            finalSorter = function(a, b) {
+                return -1 * sorter(a, b);
+            };
+        }
+
+        for (i = 0; i < rowNodes.length; i += 1) {
+            rows.push(rowNodes[i]);
+            tableBody.removeChild(rowNodes[i]);
+        }
+
+        rows.sort(finalSorter);
+
+        for (i = 0; i < rows.length; i += 1) {
+            tableBody.appendChild(rows[i]);
+        }
+    }
+    // removes sort indicators for current column being sorted
+    function removeSortIndicators() {
+        var col = getNthColumn(currentSort.index),
+            cls = col.className;
+
+        cls = cls.replace(/ sorted$/, '').replace(/ sorted-desc$/, '');
+        col.className = cls;
+    }
+    // adds sort indicators for current column being sorted
+    function addSortIndicators() {
+        getNthColumn(currentSort.index).className += currentSort.desc
+            ? ' sorted-desc'
+            : ' sorted';
+    }
+    // adds event listeners for all sorter widgets
+    function enableUI() {
+        var i,
+            el,
+            ithSorter = function ithSorter(i) {
+                var col = cols[i];
+
+                return function() {
+                    var desc = col.defaultDescSort;
+
+                    if (currentSort.index === i) {
+                        desc = !currentSort.desc;
+                    }
+                    sortByIndex(i, desc);
+                    removeSortIndicators();
+                    currentSort.index = i;
+                    currentSort.desc = desc;
+                    addSortIndicators();
+                };
+            };
+        for (i = 0; i < cols.length; i += 1) {
+            if (cols[i].sortable) {
+                // add the click event handler on the th so users
+                // dont have to click on those tiny arrows
+                el = getNthColumn(i).querySelector('.sorter').parentElement;
+                if (el.addEventListener) {
+                    el.addEventListener('click', ithSorter(i));
+                } else {
+                    el.attachEvent('onclick', ithSorter(i));
+                }
+            }
+        }
+    }
+    // adds sorting functionality to the UI
+    return function() {
+        if (!getTable()) {
+            return;
+        }
+        cols = loadColumns();
+        loadData();
+        addSearchBox();
+        addSortIndicators();
+        enableUI();
+    };
+})();
+
+window.addEventListener('load', addSorting);
+
+
+--- src/App.tsx ---
+import { BrowserRouter } from 'react-router-dom'
+import { AppRouter } from './app/AppRouter'
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppRouter />
+    </BrowserRouter>
+  )
+}
+
+export default App
+
+
+--- src/main.tsx ---
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { Provider } from 'react-redux'
+import App from './App'
+import './index.css'
+import { store } from './app/store'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <Provider store={store}>
+      <App />
+    </Provider>
+  </StrictMode>,
+)
+
+
+--- src/app/AppRouter.tsx ---
+import { lazy, Suspense } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { AppLayout } from '../shared/components/AppLayout'
+import { ProtectedRoute } from '../shared/components/ProtectedRoute'
+
+const ShopLayout = lazy(() => import('../features/products/pages/ShopLayout'))
+const ProductCatalogPage = lazy(() => import('../features/products/pages/ProductCatalogPage'))
+const ProductDetailsPage = lazy(() => import('../features/products/pages/ProductDetailsPage'))
+const LoginPage = lazy(() => import('../features/auth/pages/LoginPage'))
+const RegisterPage = lazy(() => import('../features/auth/pages/RegisterPage'))
+const ProfilePage = lazy(() => import('../features/profile/pages/ProfilePage'))
+const OrderHistoryPage = lazy(() => import('../features/orders/pages/OrderHistoryPage'))
+const CartPage = lazy(() => import('../features/cart/pages/CartPage'))
+const CheckoutPage = lazy(() => import('../features/checkout/pages/CheckoutPage'))
+const NotFoundPage = lazy(() => import('../features/common/pages/NotFoundPage'))
+
+export function AppRouter() {
+  return (
+    <Suspense fallback={<p>Loading page...</p>}>
+      <Routes>
+        <Route path="/" element={<AppLayout />}>
+          <Route index element={<Navigate to="/shop" replace />} />
+
+          <Route path="shop" element={<ShopLayout />}>
+            <Route index element={<ProductCatalogPage />} />
+            <Route path="product/:productId" element={<ProductDetailsPage />} />
+          </Route>
+
+          <Route path="account">
+            <Route path="login" element={<LoginPage />} />
+            <Route path="register" element={<RegisterPage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="profile" element={<ProfilePage />} />
+            </Route>
+          </Route>
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="cart" element={<CartPage />} />
+            <Route path="checkout" element={<CheckoutPage />} />
+            <Route path="orders" element={<OrderHistoryPage />} />
+          </Route>
+
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </Suspense>
+  )
+}
+
+
+--- src/app/hooks.ts ---
+import { useDispatch, useSelector, type TypedUseSelectorHook } from 'react-redux'
+import type { AppDispatch, RootState } from './store'
+
+export const useAppDispatch = () => useDispatch<AppDispatch>()
+export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector
+
+
+--- src/app/store.ts ---
+import { configureStore } from '@reduxjs/toolkit'
+import { authReducer } from '../features/auth/authSlice'
+import { productsReducer } from '../features/products/productsSlice'
+import { cartReducer } from '../features/cart/cartSlice'
+import { saveStoredCartItems } from '../shared/storage/localStorage'
+
+export const store = configureStore({
+  reducer: {
+    auth: authReducer,
+    products: productsReducer,
+    cart: cartReducer,
+  },
+})
+
+store.subscribe(() => {
+  saveStoredCartItems(store.getState().cart.items)
+})
+
+export type RootState = ReturnType<typeof store.getState>
+export type AppDispatch = typeof store.dispatch
+
+
+--- src/test/setup.ts ---
+import '@testing-library/jest-dom/vitest'
+import { afterEach, beforeEach, vi } from 'vitest'
+
+beforeEach(() => {
+  window.localStorage.clear()
+})
+
+afterEach(() => {
+  vi.clearAllMocks()
+})
+
+
+--- src/features/products/productsSlice.ts ---
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+import { productsApi } from './api/productsApi'
+import type { Product } from '../../shared/types/models'
+
+interface ProductsState {
+  items: Product[]
+  selected: Product | null
+  status: 'idle' | 'loading' | 'failed'
+  error: string | null
+}
+
+const initialState: ProductsState = {
+  items: [],
+  selected: null,
+  status: 'idle',
+  error: null,
+}
+
+export const fetchProductsThunk = createAsyncThunk<Product[]>('products/fetchAll', async () =>
+  productsApi.fetchProducts(),
+)
+
+export const fetchProductByIdThunk = createAsyncThunk<Product, string>(
+  'products/fetchById',
+  async (id, thunkApi) => {
+    try {
+      return await productsApi.fetchProductById(id)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to fetch product'
+      return thunkApi.rejectWithValue(message)
+    }
+  },
+)
+
+const productsSlice = createSlice({
+  name: 'products',
+  initialState,
+  reducers: {},
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchProductsThunk.pending, (state) => {
+        state.status = 'loading'
+        state.error = null
+      })
+      .addCase(fetchProductsThunk.fulfilled, (state, action) => {
+        state.status = 'idle'
+        state.items = action.payload
+      })
+      .addCase(fetchProductsThunk.rejected, (state, action) => {
+        state.status = 'failed'
+        state.error = (action.payload as string) ?? 'Failed to load products'
+      })
+      .addCase(fetchProductByIdThunk.fulfilled, (state, action) => {
+        state.selected = action.payload
+      })
+  },
+})
+
+export const productsReducer = productsSlice.reducer
+
+
+--- src/features/products/components/ProductGrid.tsx ---
+import type { Product } from '../../../shared/types/models'
+import { ProductCard } from './ProductCard'
+
+interface ProductGridProps {
+  products: Product[]
+  onAdd: (productId: string) => void
+}
+
+export function ProductGrid({ products, onAdd }: ProductGridProps) {
+  return (
+    <div className="grid">
+      {products.map((product) => (
+        <ProductCard key={product.id} product={product} onAdd={onAdd} />
+      ))}
+    </div>
+  )
+}
+
+
+--- src/features/products/components/ProductCard.tsx ---
+import { memo } from 'react'
+import { Link } from 'react-router-dom'
+import type { Product } from '../../../shared/types/models'
+
+interface ProductCardProps {
+  product: Product
+  onAdd: (productId: string) => void
+}
+
+function ProductCardComponent({ product, onAdd }: ProductCardProps) {
+  return (
+    <article className="card">
+      <img src={product.image} alt={product.title} loading="lazy" />
+      <div className="card-head">
+        <span className="chip">{product.category}</span>
+        <span className="rating">★ {product.rating.toFixed(1)}</span>
+      </div>
+      <h3 className="card-title">{product.title}</h3>
+      <p className="card-description">{product.description}</p>
+      <div className="card-meta">
+        <p className="price">${product.price}</p>
+        <p className="stock">In stock: {product.stock}</p>
+      </div>
+      <div className="actions">
+        <Link to={`/shop/product/${product.id}`}>Details</Link>
+        <button onClick={() => onAdd(product.id)}>Add to cart</button>
+      </div>
+    </article>
+  )
+}
+
+export const ProductCard = memo(ProductCardComponent)
+
+
+--- src/features/products/__tests__/productsSlice.test.ts ---
+import { configureStore } from '@reduxjs/toolkit'
+import { describe, expect, it, vi } from 'vitest'
+import { productsApi } from '../api/productsApi'
+import { fetchProductByIdThunk, fetchProductsThunk, productsReducer } from '../productsSlice'
+
+vi.mock('../api/productsApi', () => ({
+  productsApi: {
+    fetchProducts: vi.fn(),
+    fetchProductById: vi.fn(),
+  },
+}))
+
+describe('productsSlice', () => {
+  it('stores products from fetchProductsThunk', async () => {
+    vi.mocked(productsApi.fetchProducts).mockResolvedValue([
+      {
+        id: 'p-1',
+        title: 'X',
+        description: 'Y',
+        price: 1,
+        category: 'cat',
+        image: 'img',
+        rating: 5,
+        stock: 1,
+      },
+    ])
+
+    const store = configureStore({ reducer: { products: productsReducer } })
+    await store.dispatch(fetchProductsThunk())
+
+    expect(store.getState().products.items).toHaveLength(1)
+  })
+
+  it('stores selected product from fetchProductByIdThunk', async () => {
+    vi.mocked(productsApi.fetchProductById).mockResolvedValue({
+      id: 'p-2',
+      title: 'Item',
+      description: 'Desc',
+      price: 2,
+      category: 'cat',
+      image: 'img',
+      rating: 4,
+      stock: 3,
+    })
+
+    const store = configureStore({ reducer: { products: productsReducer } })
+    await store.dispatch(fetchProductByIdThunk('p-2'))
+
+    expect(store.getState().products.selected?.id).toBe('p-2')
+  })
+})
+
+
+--- src/features/products/api/__tests__/productsApi.test.ts ---
+import { describe, expect, it } from 'vitest'
+import { productsApi } from '../productsApi'
+
+describe('productsApi', () => {
+  it('returns full product list', async () => {
+    const products = await productsApi.fetchProducts()
+    expect(products.length).toBeGreaterThan(4)
+  })
+
+  it('throws on unknown product id', async () => {
+    await expect(productsApi.fetchProductById('missing')).rejects.toThrow('Product not found')
+  })
+})
+
+
+--- src/features/products/api/productsApi.ts ---
+import { mockProducts } from '../../../data/mockDb'
+import type { Product } from '../../../shared/types/models'
+
+const simulateNetwork = async <T,>(payload: T, ms = 500): Promise<T> =>
+  new Promise((resolve) => {
+    setTimeout(() => resolve(payload), ms)
+  })
+
+export const productsApi = {
+  async fetchProducts(): Promise<Product[]> {
+    return simulateNetwork(mockProducts)
+  },
+  async fetchProductById(id: string): Promise<Product> {
+    const product = mockProducts.find((item) => item.id === id)
+    if (!product) {
+      throw new Error('Product not found')
+    }
+    return simulateNetwork(product)
+  },
+}
+
+
+--- src/features/products/pages/ProductDetailsPage.tsx ---
+import { useEffect } from 'react'
+import { useParams } from 'react-router-dom'
+import { useAppDispatch, useAppSelector } from '../../../app/hooks'
+import { addToCart } from '../../cart/cartSlice'
+import { fetchProductByIdThunk } from '../productsSlice'
+
+export default function ProductDetailsPage() {
+  const { productId = '' } = useParams()
+  const dispatch = useAppDispatch()
+  const product = useAppSelector((state) => state.products.selected)
+
+  useEffect(() => {
+    if (productId) {
+      void dispatch(fetchProductByIdThunk(productId))
+    }
+  }, [dispatch, productId])
+
+  if (!product || product.id !== productId) {
+    return <p>Loading details...</p>
+  }
+
+  return (
+    <section className="details">
+      <img src={product.image} alt={product.title} />
+      <div>
+        <h3>{product.title}</h3>
+        <p>{product.description}</p>
+        <p>Category: {product.category}</p>
+        <p>Rating: {product.rating}</p>
+        <p>Stock: {product.stock}</p>
+        <button onClick={() => dispatch(addToCart({ productId: product.id }))}>Add to cart</button>
+      </div>
+    </section>
+  )
+}
+
+
+--- src/features/products/pages/ProductCatalogPage.tsx ---
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useAppDispatch, useAppSelector } from '../../../app/hooks'
+import { addToCart } from '../../cart/cartSlice'
+import { ProductGrid } from '../components/ProductGrid'
+import { fetchProductsThunk } from '../productsSlice'
+
+export default function ProductCatalogPage() {
+  const dispatch = useAppDispatch()
+  const products = useAppSelector((state) => state.products.items)
+  const status = useAppSelector((state) => state.products.status)
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('all')
+
+  useEffect(() => {
+    if (products.length === 0) {
+      void dispatch(fetchProductsThunk())
+    }
+  }, [dispatch, products.length])
+
+  const categories = useMemo(
+    () => ['all', ...new Set(products.map((item) => item.category))],
+    [products],
+  )
+
+  const filteredProducts = useMemo(() => {
+    return products
+      .filter((item) => (category === 'all' ? true : item.category === category))
+      .filter((item) => item.title.toLowerCase().includes(query.toLowerCase()))
+      .sort((a, b) => a.price - b.price)
+  }, [products, category, query])
+
+  const handleAdd = useCallback(
+    (productId: string) => {
+      dispatch(addToCart({ productId }))
+    },
+    [dispatch],
+  )
+
+  if (status === 'loading') {
+    return <p>Loading products...</p>
+  }
+
+  return (
+    <section className="catalog-shell">
+      <div className="catalog-overview">
+        <article>
+          <span>Total products</span>
+          <strong>{products.length}</strong>
+        </article>
+        <article>
+          <span>Filtered</span>
+          <strong>{filteredProducts.length}</strong>
+        </article>
+        <article>
+          <span>Categories</span>
+          <strong>{categories.length - 1}</strong>
+        </article>
+      </div>
+      <div className="toolbar">
+        <label>
+          Search
+          <input
+            value={query}
+            placeholder="Type product name..."
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+        <label>
+          Category
+          <select value={category} onChange={(event) => setCategory(event.target.value)}>
+            {categories.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {filteredProducts.length === 0 ? (
+        <div className="empty-state">
+          <h3>No matching products</h3>
+          <p>Try another keyword or switch category.</p>
+        </div>
+      ) : null}
+      <ProductGrid products={filteredProducts} onAdd={handleAdd} />
+    </section>
+  )
+}
+
+
+--- src/features/products/pages/ShopLayout.tsx ---
+import { Outlet } from 'react-router-dom'
+
+export default function ShopLayout() {
+  return (
+    <section className="section-shell">
+      <div className="section-head">
+        <h2>Catalog</h2>
+        <p>Curated tech collection in a liquid glass interface</p>
+      </div>
+      <Outlet />
+    </section>
+  )
+}
+
+
+--- src/features/auth/authSlice.ts ---
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+import { authApi } from './api/authApi'
+import type { LoginCredentials, RegisterCredentials, User } from '../../shared/types/models'
+import { clearAuthSession, getAuthSession, saveAuthSession } from '../../shared/storage/localStorage'
+
+interface AuthState {
+  user: User | null
+  isAuthenticated: boolean
+  status: 'idle' | 'loading' | 'failed'
+  error: string | null
+}
+
+const initialUser = getAuthSession()
+
+const initialState: AuthState = {
+  user: initialUser,
+  isAuthenticated: Boolean(initialUser),
+  status: 'idle',
+  error: null,
+}
+
+export const loginThunk = createAsyncThunk<User, LoginCredentials, { rejectValue: string }>(
+  'auth/login',
+  async (credentials, thunkApi) => {
+    try {
+      return await authApi.login(credentials)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Login failed'
+      return thunkApi.rejectWithValue(message)
+    }
+  },
+)
+
+export const registerThunk = createAsyncThunk<User, RegisterCredentials, { rejectValue: string }>(
+  'auth/register',
+  async (payload, thunkApi) => {
+    try {
+      return await authApi.register(payload)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Registration failed'
+      return thunkApi.rejectWithValue(message)
+    }
+  },
+)
+
+const authSlice = createSlice({
+  name: 'auth',
+  initialState,
+  reducers: {
+    logout(state) {
+      state.user = null
+      state.isAuthenticated = false
+      state.status = 'idle'
+      state.error = null
+      clearAuthSession()
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(loginThunk.pending, (state) => {
+        state.status = 'loading'
+        state.error = null
+      })
+      .addCase(loginThunk.fulfilled, (state, action) => {
+        state.status = 'idle'
+        state.user = action.payload
+        state.isAuthenticated = true
+        saveAuthSession(action.payload)
+      })
+      .addCase(loginThunk.rejected, (state, action) => {
+        state.status = 'failed'
+        state.isAuthenticated = false
+        state.error = (action.payload as string) ?? 'Login failed'
+      })
+      .addCase(registerThunk.pending, (state) => {
+        state.status = 'loading'
+        state.error = null
+      })
+      .addCase(registerThunk.fulfilled, (state, action) => {
+        state.status = 'idle'
+        state.user = action.payload
+        state.isAuthenticated = true
+        saveAuthSession(action.payload)
+      })
+      .addCase(registerThunk.rejected, (state, action) => {
+        state.status = 'failed'
+        state.isAuthenticated = false
+        state.error = (action.payload as string) ?? 'Registration failed'
+      })
+  },
+})
+
+export const { logout } = authSlice.actions
+export const authReducer = authSlice.reducer
+
+
+--- src/features/auth/components/LoginForm.tsx ---
+import { useState } from 'react'
+
+interface LoginFormProps {
+  onSubmit: (payload: { email: string; password: string }) => void
+  isLoading: boolean
+  error: string | null
+}
+
+export function LoginForm({ onSubmit, isLoading, error }: LoginFormProps) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+
+  return (
+    <form
+      className="login-form"
+      onSubmit={(event) => {
+        event.preventDefault()
+        onSubmit({ email, password })
+      }}
+    >
+      <label>
+        Email
+        <input
+          type="email"
+          value={email}
+          placeholder="nurkhat@example.com"
+          onChange={(event) => setEmail(event.target.value)}
+        />
+      </label>
+
+      <label>
+        Password
+        <input
+          type="password"
+          value={password}
+          placeholder="12345678"
+          onChange={(event) => setPassword(event.target.value)}
+        />
+      </label>
+
+      <button type="submit" disabled={isLoading}>
+        {isLoading ? 'Signing in...' : 'Sign in'}
+      </button>
+      {error ? <p>{error}</p> : null}
+    </form>
+  )
+}
+
+
+--- src/features/auth/components/RegisterForm.tsx ---
+import { useState } from 'react'
+
+interface RegisterFormProps {
+  onSubmit: (payload: { name: string; email: string; password: string }) => void
+  isLoading: boolean
+  error: string | null
+}
+
+export function RegisterForm({ onSubmit, isLoading, error }: RegisterFormProps) {
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [formError, setFormError] = useState<string | null>(null)
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    if (!name.trim() || !email.trim() || !password.trim()) {
+      setFormError('All fields are required')
+      return
+    }
+
+    if (password.length < 8) {
+      setFormError('Password must be at least 8 characters')
+      return
+    }
+
+    if (password !== confirmPassword) {
+      setFormError('Passwords do not match')
+      return
+    }
+
+    setFormError(null)
+    onSubmit({ name: name.trim(), email: email.trim(), password })
+  }
+
+  return (
+    <form className="login-form" onSubmit={handleSubmit}>
+      <label>
+        Full name
+        <input
+          value={name}
+          placeholder="Nurkhat Brat"
+          onChange={(event) => setName(event.target.value)}
+        />
+      </label>
+
+      <label>
+        Email
+        <input
+          type="email"
+          value={email}
+          placeholder="nurkhat@example.com"
+          onChange={(event) => setEmail(event.target.value)}
+        />
+      </label>
+
+      <label>
+        Password
+        <input
+          type="password"
+          value={password}
+          placeholder="At least 8 characters"
+          onChange={(event) => setPassword(event.target.value)}
+        />
+      </label>
+
+      <label>
+        Confirm password
+        <input
+          type="password"
+          value={confirmPassword}
+          placeholder="Repeat password"
+          onChange={(event) => setConfirmPassword(event.target.value)}
+        />
+      </label>
+
+      <button type="submit" disabled={isLoading}>
+        {isLoading ? 'Creating account...' : 'Create account'}
+      </button>
+      {formError ? <p>{formError}</p> : null}
+      {error ? <p>{error}</p> : null}
+    </form>
+  )
+}
+
+
+--- src/features/auth/__tests__/authSlice.test.ts ---
+import { configureStore } from '@reduxjs/toolkit'
+import { describe, expect, it, vi } from 'vitest'
+import { authReducer, loginThunk } from '../authSlice'
+import { authApi } from '../api/authApi'
+
+vi.mock('../api/authApi', () => ({
+  authApi: {
+    login: vi.fn(),
+  },
+}))
+
+describe('authSlice', () => {
+  it('authenticates user on successful login thunk', async () => {
+    vi.mocked(authApi.login).mockResolvedValue({
+      id: 'u-1',
+      name: 'Demo',
+      email: 'nurkhat@example.com',
+    })
+
+    const store = configureStore({ reducer: { auth: authReducer } })
+    await store.dispatch(loginThunk({ email: 'nurkhat@example.com', password: '12345678' }))
+
+    const state = store.getState().auth
+    expect(state.isAuthenticated).toBe(true)
+    expect(state.user?.email).toBe('nurkhat@example.com')
+  })
+
+  it('stores error on failed login thunk', async () => {
+    vi.mocked(authApi.login).mockRejectedValue(new Error('Invalid credentials'))
+
+    const store = configureStore({ reducer: { auth: authReducer } })
+    await store.dispatch(loginThunk({ email: 'bad@shop.dev', password: 'x' }))
+
+    const state = store.getState().auth
+    expect(state.isAuthenticated).toBe(false)
+    expect(state.error).toBe('Invalid credentials')
+  })
+})
+
+
+--- src/features/auth/api/authApi.ts ---
+import type { LoginCredentials, RegisterCredentials, User } from '../../../shared/types/models'
+import { loginLocalUser, registerLocalUser } from '../../../shared/storage/localStorage'
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+export const authApi = {
+  async login(credentials: LoginCredentials): Promise<User> {
+    await wait(600)
+    return loginLocalUser(credentials)
+  },
+  async register(payload: RegisterCredentials): Promise<User> {
+    await wait(600)
+    return registerLocalUser(payload)
+  },
+}
+
+
+--- src/features/auth/pages/RegisterPage.tsx ---
+import { Link, Navigate } from 'react-router-dom'
+import { useAppDispatch, useAppSelector } from '../../../app/hooks'
+import { RegisterForm } from '../components/RegisterForm'
+import { registerThunk } from '../authSlice'
+
+export default function RegisterPage() {
+  const dispatch = useAppDispatch()
+  const authState = useAppSelector((state) => state.auth)
+
+  if (authState.isAuthenticated) {
+    return <Navigate to="/account/profile" replace />
+  }
+
+  return (
+    <section className="section-shell">
+      <div className="section-head">
+        <h2>Create account</h2>
+        <p>Register and keep your session and cart in local storage.</p>
+      </div>
+      <RegisterForm
+        isLoading={authState.status === 'loading'}
+        error={authState.error}
+        onSubmit={(payload) => {
+          void dispatch(registerThunk(payload))
+        }}
+      />
+      <p>
+        Already have an account? <Link to="/account/login">Sign in</Link>
+      </p>
+    </section>
+  )
+}
+
+
+--- src/features/auth/pages/LoginPage.tsx ---
+import { Link, Navigate } from 'react-router-dom'
+import { useAppDispatch, useAppSelector } from '../../../app/hooks'
+import { loginThunk } from '../authSlice'
+import { LoginForm } from '../components/LoginForm'
+
+export default function LoginPage() {
+  const dispatch = useAppDispatch()
+  const authState = useAppSelector((state) => state.auth)
+
+  if (authState.isAuthenticated) {
+    return <Navigate to="/account/profile" replace />
+  }
+
+  return (
+    <section className="section-shell">
+      <div className="section-head">
+        <h2>Login</h2>
+        <p>Use your registered account or demo examples from placeholders.</p>
+      </div>
+      <LoginForm
+        isLoading={authState.status === 'loading'}
+        error={authState.error}
+        onSubmit={(payload) => {
+          void dispatch(loginThunk(payload))
+        }}
+      />
+      <p>
+        No account yet? <Link to="/account/register">Register</Link>
+      </p>
+    </section>
+  )
+}
+
+
+--- src/features/checkout/api.ts ---
+import { takenEmails, validPromoCodes } from '../../data/mockDb'
+import { isEmailTaken } from '../../shared/storage/localStorage'
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+export const checkoutApi = {
+  async validateEmailAvailability(email: string): Promise<boolean> {
+    await wait(450)
+    const normalizedEmail = email.toLowerCase()
+    return !takenEmails.has(normalizedEmail) && !isEmailTaken(normalizedEmail)
+  },
+  async validatePromoCode(code: string): Promise<boolean> {
+    await wait(350)
+    if (!code) return true
+    return validPromoCodes.has(code.toUpperCase())
+  },
+}
+
+
+--- src/features/checkout/__tests__/useAsyncValidation.test.ts ---
+import { renderHook, waitFor } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { useAsyncValidation } from '../hooks/useAsyncValidation'
+
+describe('useAsyncValidation', () => {
+  it('returns invalid for rejected validation', async () => {
+    const validator = vi.fn().mockResolvedValue(false)
+    const { result } = renderHook(() =>
+      useAsyncValidation('taken@shop.dev', validator, {
+        enabled: true,
+        delay: 1,
+        invalidMessage: 'Taken email',
+      }),
+    )
+
+    await waitFor(() => {
+      expect(result.current.status).toBe('invalid')
+    })
+
+    expect(result.current.status).toBe('invalid')
+    expect(result.current.error).toBe('Taken email')
+  })
+})
+
+
+--- src/features/checkout/__tests__/checkoutApi.test.ts ---
+import { describe, expect, it } from 'vitest'
+import { checkoutApi } from '../api'
+
+describe('checkoutApi', () => {
+  it('returns false for taken email and true for free email', async () => {
+    await expect(checkoutApi.validateEmailAvailability('existing@shop.dev')).resolves.toBe(false)
+    await expect(checkoutApi.validateEmailAvailability('new@shop.dev')).resolves.toBe(true)
+  })
+
+  it('validates promo code and accepts empty code', async () => {
+    await expect(checkoutApi.validatePromoCode('AF10')).resolves.toBe(true)
+    await expect(checkoutApi.validatePromoCode('')).resolves.toBe(true)
+    await expect(checkoutApi.validatePromoCode('BAD')).resolves.toBe(false)
+  })
+})
+
+
+--- src/features/checkout/hooks/useAsyncValidation.ts ---
+import { useEffect, useState } from 'react'
+
+type ValidationStatus = 'idle' | 'validating' | 'valid' | 'invalid'
+
+export function useAsyncValidation(
+  value: string,
+  validator: (value: string) => Promise<boolean>,
+  options: { delay?: number; enabled?: boolean; invalidMessage: string },
+) {
+  const [status, setStatus] = useState<ValidationStatus>('idle')
+  const [error, setError] = useState<string | null>(null)
+  const isValidationEnabled = Boolean(options.enabled && value.trim())
+
+  useEffect(() => {
+    if (!isValidationEnabled) {
+      return
+    }
+
+    let isCancelled = false
+    const timeoutId = setTimeout(async () => {
+      setStatus('validating')
+      const isValid = await validator(value)
+      if (isCancelled) return
+      setStatus(isValid ? 'valid' : 'invalid')
+      setError(isValid ? null : options.invalidMessage)
+    }, options.delay ?? 300)
+
+    return () => {
+      isCancelled = true
+      clearTimeout(timeoutId)
+    }
+  }, [isValidationEnabled, options.delay, options.invalidMessage, validator, value])
+
+  if (!isValidationEnabled) {
+    return { status: 'idle' as const, error: null }
+  }
+
+  return { status, error }
+}
+
+
+--- src/features/checkout/pages/CheckoutPage.tsx ---
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useAppDispatch, useAppSelector } from '../../../app/hooks'
+import { mockProducts } from '../../../data/mockDb'
+import { clearCart } from '../../cart/cartSlice'
+import { addStoredOrder } from '../../../shared/storage/localStorage'
+import { checkoutApi } from '../api'
+import { useAsyncValidation } from '../hooks/useAsyncValidation'
+
+interface FieldErrors {
+  fullName?: string
+  phone?: string
+  address?: string
+  city?: string
+  zipCode?: string
+}
+
+const zipCodeRegex = /^\d{5}$/
+const phoneRegex = /^\+?[0-9]{10,15}$/
+
+export default function CheckoutPage() {
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const user = useAppSelector((state) => state.auth.user)
+  const cartItems = useAppSelector((state) => state.cart.items)
+
+  const [form, setForm] = useState({
+    fullName: '',
+    phone: '',
+    address: '',
+    city: '',
+    zipCode: '',
+    promoCode: '',
+  })
+  const [submitMessage, setSubmitMessage] = useState('')
+
+  const promoValidation = useAsyncValidation(form.promoCode, checkoutApi.validatePromoCode, {
+    enabled: form.promoCode.length > 0,
+    invalidMessage: 'Unknown promo code',
+  })
+
+  const subtotal = useMemo(() => {
+    return cartItems.reduce((sum, item) => {
+      const product = mockProducts.find((entry) => entry.id === item.productId)
+      return sum + (product ? product.price * item.quantity : 0)
+    }, 0)
+  }, [cartItems])
+
+  const promoDiscount = promoValidation.status === 'valid' ? subtotal * 0.1 : 0
+  const finalTotal = subtotal - promoDiscount
+
+  const validateSyncFields = (): FieldErrors => {
+    const errors: FieldErrors = {}
+
+    if (!form.fullName.trim()) errors.fullName = 'Full name is required'
+    if (!phoneRegex.test(form.phone.trim())) errors.phone = 'Phone must contain 10-15 digits'
+    if (!form.address.trim()) errors.address = 'Address is required'
+    if (!form.city.trim()) errors.city = 'City is required'
+    if (!zipCodeRegex.test(form.zipCode)) errors.zipCode = 'ZIP code must be 5 digits'
+
+    return errors
+  }
+
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+
+  const handleChange = (field: keyof typeof form, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }))
+  }
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const syncErrors = validateSyncFields()
+    setFieldErrors(syncErrors)
+
+    if (
+      Object.keys(syncErrors).length > 0 ||
+      promoValidation.status === 'invalid'
+    ) {
+      return
+    }
+
+    if (!user) {
+      setSubmitMessage('User session not found. Please login again.')
+      return
+    }
+
+    addStoredOrder({
+      id: `${Date.now()}`,
+      userId: user.id,
+      createdAt: new Date().toISOString(),
+      total: finalTotal,
+      items: cartItems,
+      shipping: {
+        fullName: form.fullName,
+        phone: form.phone,
+        address: form.address,
+        city: form.city,
+        zipCode: form.zipCode,
+      },
+    })
+
+    dispatch(clearCart())
+    setSubmitMessage(`Order placed successfully. Total charged: $${finalTotal.toFixed(2)}`)
+    setTimeout(() => navigate('/orders'), 1000)
+  }
+
+  return (
+    <section className="checkout">
+      <h2>Checkout</h2>
+      <form onSubmit={handleSubmit} className="checkout-form">
+        <label>
+          Full name
+          <input
+            value={form.fullName}
+            placeholder="Nurkhat Brat"
+            onChange={(event) => handleChange('fullName', event.target.value)}
+          />
+          {fieldErrors.fullName ? <small>{fieldErrors.fullName}</small> : null}
+        </label>
+
+        <label>
+          Phone number
+          <input
+            type="tel"
+            value={form.phone}
+            onChange={(event) => handleChange('phone', event.target.value)}
+            placeholder="+77011234567"
+          />
+          {fieldErrors.phone ? <small>{fieldErrors.phone}</small> : null}
+        </label>
+
+        <label>
+          Address
+          <input
+            value={form.address}
+            placeholder="Mangilik El 46"
+            onChange={(event) => handleChange('address', event.target.value)}
+          />
+          {fieldErrors.address ? <small>{fieldErrors.address}</small> : null}
+        </label>
+
+        <label>
+          City
+          <input
+            value={form.city}
+            placeholder="Astana"
+            onChange={(event) => handleChange('city', event.target.value)}
+          />
+          {fieldErrors.city ? <small>{fieldErrors.city}</small> : null}
+        </label>
+
+        <label>
+          ZIP code
+          <input
+            value={form.zipCode}
+            placeholder="010000"
+            onChange={(event) => handleChange('zipCode', event.target.value)}
+          />
+          {fieldErrors.zipCode ? <small>{fieldErrors.zipCode}</small> : null}
+        </label>
+
+        <label>
+          Promo code
+          <input
+            value={form.promoCode}
+            placeholder="AF10"
+            onChange={(event) => handleChange('promoCode', event.target.value)}
+          />
+          {promoValidation.status === 'validating' ? <small>Validating promo...</small> : null}
+          {promoValidation.error ? <small>{promoValidation.error}</small> : null}
+        </label>
+
+        <div className="checkout-summary">
+          <p>Subtotal: ${subtotal.toFixed(2)}</p>
+          <p>Promo discount: -${promoDiscount.toFixed(2)}</p>
+          <strong>Total: ${finalTotal.toFixed(2)}</strong>
+        </div>
+
+        <button type="submit">Place order</button>
+        {submitMessage ? <p>{submitMessage}</p> : null}
+      </form>
+    </section>
+  )
+}
+
+
+--- src/features/common/pages/NotFoundPage.tsx ---
+import { Link } from 'react-router-dom'
+
+export default function NotFoundPage() {
+  return (
+    <section>
+      <h2>Page not found</h2>
+      <p>The requested route does not exist.</p>
+      <Link to="/shop">Back to shop</Link>
+    </section>
+  )
+}
+
+
+--- src/features/profile/pages/ProfilePage.tsx ---
+import { useMemo } from 'react'
+import { useAppSelector } from '../../../app/hooks'
+import { getStoredOrders } from '../../../shared/storage/localStorage'
+
+export default function ProfilePage() {
+  const user = useAppSelector((state) => state.auth.user)
+  const cartItems = useAppSelector((state) => state.cart.items)
+  const orders = useMemo(
+    () => (user ? getStoredOrders().filter((order) => order.userId === user.id) : []),
+    [user],
+  )
+
+  const spentTotal = orders.reduce((sum, order) => sum + order.total, 0)
+  const cartUnits = cartItems.reduce((sum, item) => sum + item.quantity, 0)
+
+  if (!user) {
+    return <p>No profile data</p>
+  }
+
+  return (
+    <section className="section-shell profile-shell">
+      <div className="profile-hero">
+        <div className="avatar">{user.name.slice(0, 1).toUpperCase()}</div>
+        <div>
+          <h2>{user.name}</h2>
+          <p>{user.email}</p>
+          <span className="profile-badge">Local account</span>
+        </div>
+      </div>
+
+      <div className="profile-metrics">
+        <article>
+          <span>Total orders</span>
+          <strong>{orders.length}</strong>
+        </article>
+        <article>
+          <span>Total spent</span>
+          <strong>${spentTotal.toFixed(2)}</strong>
+        </article>
+        <article>
+          <span>Items in cart</span>
+          <strong>{cartUnits}</strong>
+        </article>
+      </div>
+
+      <div className="profile-note">
+        <p>
+          Your session, cart and order history are saved in this browser via local storage.
+        </p>
+      </div>
+    </section>
+  )
+}
+
+
+--- src/features/cart/cartSlice.ts ---
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import type { CartItem } from '../../shared/types/models'
+import { getStoredCartItems } from '../../shared/storage/localStorage'
+
+interface CartState {
+  items: CartItem[]
+}
+
+const initialState: CartState = {
+  items: getStoredCartItems(),
+}
+
+const cartSlice = createSlice({
+  name: 'cart',
+  initialState,
+  reducers: {
+    addToCart(state, action: PayloadAction<{ productId: string }>) {
+      const existingItem = state.items.find((item) => item.productId === action.payload.productId)
+      if (existingItem) {
+        existingItem.quantity += 1
+      } else {
+        state.items.push({ productId: action.payload.productId, quantity: 1 })
+      }
+    },
+    removeFromCart(state, action: PayloadAction<{ productId: string }>) {
+      state.items = state.items.filter((item) => item.productId !== action.payload.productId)
+    },
+    updateQuantity(state, action: PayloadAction<{ productId: string; quantity: number }>) {
+      const item = state.items.find((cartItem) => cartItem.productId === action.payload.productId)
+      if (!item) return
+      item.quantity = Math.max(1, action.payload.quantity)
+    },
+    clearCart(state) {
+      state.items = []
+    },
+  },
+})
+
+export const { addToCart, clearCart, removeFromCart, updateQuantity } = cartSlice.actions
+export const cartReducer = cartSlice.reducer
+
+
+--- src/features/cart/components/CartSummary.tsx ---
+interface CartSummaryProps {
+  subtotal: number
+  discount: number
+}
+
+export function CartSummary({ subtotal, discount }: CartSummaryProps) {
+  const total = subtotal - discount
+
+  return (
+    <aside className="summary">
+      <h3>Summary</h3>
+      <p>Subtotal: ${subtotal.toFixed(2)}</p>
+      <p>Discount: -${discount.toFixed(2)}</p>
+      <strong>Total: ${total.toFixed(2)}</strong>
+    </aside>
+  )
+}
+
+
+--- src/features/cart/__tests__/cartSlice.test.ts ---
+import { describe, expect, it } from 'vitest'
+import { addToCart, cartReducer, removeFromCart, updateQuantity } from '../cartSlice'
+
+describe('cartSlice', () => {
+  it('adds products and increments quantity for existing item', () => {
+    let state = cartReducer(undefined, addToCart({ productId: 'p-1' }))
+    state = cartReducer(state, addToCart({ productId: 'p-1' }))
+
+    expect(state.items).toEqual([{ productId: 'p-1', quantity: 2 }])
+  })
+
+  it('keeps quantity at least one and removes product', () => {
+    let state = cartReducer(undefined, addToCart({ productId: 'p-2' }))
+    state = cartReducer(state, updateQuantity({ productId: 'p-2', quantity: 0 }))
+    expect(state.items[0].quantity).toBe(1)
+
+    state = cartReducer(state, removeFromCart({ productId: 'p-2' }))
+    expect(state.items).toHaveLength(0)
+  })
+})
+
+
+--- src/features/cart/pages/CartPage.tsx ---
+import { useMemo } from 'react'
+import { Link } from 'react-router-dom'
+import { useAppDispatch, useAppSelector } from '../../../app/hooks'
+import { mockProducts } from '../../../data/mockDb'
+import { removeFromCart, updateQuantity } from '../cartSlice'
+import { CartSummary } from '../components/CartSummary'
+
+export default function CartPage() {
+  const dispatch = useAppDispatch()
+  const cartItems = useAppSelector((state) => state.cart.items)
+
+  const lineItems = useMemo(() => {
+    return cartItems
+      .map((item) => {
+        const product = mockProducts.find((entry) => entry.id === item.productId)
+        if (!product) return null
+        return {
+          ...item,
+          title: product.title,
+          unitPrice: product.price,
+          lineTotal: product.price * item.quantity,
+        }
+      })
+      .filter(Boolean)
+  }, [cartItems])
+
+  const subtotal = useMemo(
+    () => lineItems.reduce((sum, item) => sum + (item?.lineTotal ?? 0), 0),
+    [lineItems],
+  )
+
+  const discount = subtotal > 300 ? subtotal * 0.05 : 0
+
+  if (lineItems.length === 0) {
+    return (
+      <section className="section-shell">
+        <h2>Your cart is empty</h2>
+        <Link to="/shop">Browse catalog</Link>
+      </section>
+    )
+  }
+
+  return (
+    <section className="section-shell">
+      <div className="section-head">
+        <h2>Cart</h2>
+        <p>Review items before checkout</p>
+      </div>
+      <div className="cart-layout">
+        <ul className="cart-list">
+          {lineItems.map((item) =>
+            item ? (
+              <li key={item.productId}>
+                <div className="cart-item-name">
+                  <strong>{item.title}</strong>
+                  <span>${item.unitPrice.toFixed(2)} each</span>
+                </div>
+                <label className="qty-control">
+                  Qty
+                  <input
+                    type="number"
+                    min={1}
+                    value={item.quantity}
+                    onChange={(event) =>
+                      dispatch(
+                        updateQuantity({
+                          productId: item.productId,
+                          quantity: Number(event.target.value),
+                        }),
+                      )
+                    }
+                  />
+                </label>
+                <strong className="line-total">${item.lineTotal.toFixed(2)}</strong>
+                <button onClick={() => dispatch(removeFromCart({ productId: item.productId }))}>
+                  Remove
+                </button>
+              </li>
+            ) : null,
+          )}
+        </ul>
+        <CartSummary subtotal={subtotal} discount={discount} />
+      </div>
+      <div className="cart-footer-actions">
+        <Link to="/checkout">Proceed to checkout</Link>
+      </div>
+    </section>
+  )
+}
+
+
+--- src/features/orders/pages/OrderHistoryPage.tsx ---
+import { useMemo } from 'react'
+import { Link } from 'react-router-dom'
+import { useAppSelector } from '../../../app/hooks'
+import { mockProducts } from '../../../data/mockDb'
+import { getStoredOrders } from '../../../shared/storage/localStorage'
+
+export default function OrderHistoryPage() {
+  const user = useAppSelector((state) => state.auth.user)
+
+  const orders = useMemo(() => {
+    if (!user) return []
+    return getStoredOrders().filter((order) => order.userId === user.id)
+  }, [user])
+
+  if (orders.length === 0) {
+    return (
+      <section className="section-shell">
+        <div className="section-head">
+          <h2>Orders</h2>
+          <p>No orders yet.</p>
+        </div>
+        <Link to="/shop">Go shopping</Link>
+      </section>
+    )
+  }
+
+  return (
+    <section className="section-shell">
+      <div className="section-head">
+        <h2>Orders</h2>
+        <p>Your completed orders</p>
+      </div>
+
+      <div className="order-history">
+        {orders.map((order) => (
+          <article key={order.id} className="order-card">
+            <header>
+              <strong>Order #{order.id}</strong>
+              <span>{new Date(order.createdAt).toLocaleString()}</span>
+            </header>
+            <p>
+              {order.items.length} items, total <strong>${order.total.toFixed(2)}</strong>
+            </p>
+            <ul>
+              {order.items.map((item) => {
+                const product = mockProducts.find((entry) => entry.id === item.productId)
+                return (
+                  <li key={`${order.id}-${item.productId}`}>
+                    <span>{product?.title ?? item.productId}</span>
+                    <span>x{item.quantity}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+
+--- src/shared/types/models.ts ---
+export interface Product {
+  id: string
+  title: string
+  description: string
+  price: number
+  category: string
+  image: string
+  rating: number
+  stock: number
+}
+
+export interface CartItem {
+  productId: string
+  quantity: number
+}
+
+export interface User {
+  id: string
+  name: string
+  email: string
+}
+
+export interface LoginCredentials {
+  email: string
+  password: string
+}
+
+export interface RegisterCredentials {
+  name: string
+  email: string
+  password: string
+}
+
+export interface CheckoutDraft {
+  fullName: string
+  phone: string
+  address: string
+  city: string
+  zipCode: string
+  promoCode: string
+}
+
+export interface OrderRecord {
+  id: string
+  userId: string
+  createdAt: string
+  total: number
+  items: CartItem[]
+  shipping: {
+    fullName: string
+    phone: string
+    address: string
+    city: string
+    zipCode: string
+  }
+}
+
+
+--- src/shared/storage/localStorage.ts ---
+import type {
+  CartItem,
+  LoginCredentials,
+  OrderRecord,
+  RegisterCredentials,
+  User,
+} from '../types/models'
+
+interface StoredUser extends User {
+  password: string
+}
+
+const STORAGE_KEYS = {
+  users: 'advanced-shop.users',
+  session: 'advanced-shop.session',
+  cart: 'advanced-shop.cart',
+  orders: 'advanced-shop.orders',
+} as const
+
+const demoStoredUser: StoredUser = {
+  id: 'u-1',
+  name: 'Nurkhat Brat',
+  email: 'nurkhat@example.com',
+  password: '12345678',
+}
+
+const isBrowser = () => typeof window !== 'undefined' && Boolean(window.localStorage)
+
+const readJSON = <T,>(key: string, fallback: T): T => {
+  if (!isBrowser()) return fallback
+  const raw = window.localStorage.getItem(key)
+  if (!raw) return fallback
+
+  try {
+    return JSON.parse(raw) as T
+  } catch {
+    return fallback
+  }
+}
+
+const writeJSON = <T,>(key: string, value: T) => {
+  if (!isBrowser()) return
+  window.localStorage.setItem(key, JSON.stringify(value))
+}
+
+export const getStoredUsers = (): StoredUser[] => {
+  const users = readJSON<StoredUser[]>(STORAGE_KEYS.users, [])
+  const hasDemoUser = users.some((user) => user.email.toLowerCase() === demoStoredUser.email)
+
+  if (!hasDemoUser) {
+    const merged = [demoStoredUser, ...users]
+    writeJSON(STORAGE_KEYS.users, merged)
+    return merged
+  }
+
+  return users
+}
+
+const saveStoredUsers = (users: StoredUser[]) => {
+  writeJSON(STORAGE_KEYS.users, users)
+}
+
+const toPublicUser = (user: StoredUser): User => ({
+  id: user.id,
+  name: user.name,
+  email: user.email,
+})
+
+export const loginLocalUser = (credentials: LoginCredentials): User => {
+  const users = getStoredUsers()
+  const user = users.find((entry) => entry.email.toLowerCase() === credentials.email.toLowerCase())
+
+  if (!user || user.password !== credentials.password) {
+    throw new Error('Invalid credentials')
+  }
+
+  return toPublicUser(user)
+}
+
+export const registerLocalUser = (payload: RegisterCredentials): User => {
+  const users = getStoredUsers()
+  const normalizedEmail = payload.email.trim().toLowerCase()
+
+  const userExists = users.some((user) => user.email.toLowerCase() === normalizedEmail)
+  if (userExists) {
+    throw new Error('User with this email already exists')
+  }
+
+  const newUser: StoredUser = {
+    id: `u-${Date.now()}`,
+    name: payload.name.trim(),
+    email: normalizedEmail,
+    password: payload.password,
+  }
+
+  saveStoredUsers([newUser, ...users])
+  return toPublicUser(newUser)
+}
+
+export const getAuthSession = (): User | null => readJSON<User | null>(STORAGE_KEYS.session, null)
+
+export const saveAuthSession = (user: User) => {
+  writeJSON(STORAGE_KEYS.session, user)
+}
+
+export const clearAuthSession = () => {
+  if (!isBrowser()) return
+  window.localStorage.removeItem(STORAGE_KEYS.session)
+}
+
+export const getStoredCartItems = (): CartItem[] => readJSON<CartItem[]>(STORAGE_KEYS.cart, [])
+
+export const saveStoredCartItems = (items: CartItem[]) => {
+  writeJSON(STORAGE_KEYS.cart, items)
+}
+
+export const isEmailTaken = (email: string): boolean => {
+  const users = getStoredUsers()
+  return users.some((user) => user.email.toLowerCase() === email.trim().toLowerCase())
+}
+
+export const getStoredOrders = (): OrderRecord[] =>
+  readJSON<OrderRecord[]>(STORAGE_KEYS.orders, [])
+
+export const addStoredOrder = (order: OrderRecord) => {
+  const orders = getStoredOrders()
+  writeJSON(STORAGE_KEYS.orders, [order, ...orders])
+}
+
+
+--- src/shared/components/ProtectedRoute.tsx ---
+import { Navigate, Outlet } from 'react-router-dom'
+import { useAppSelector } from '../../app/hooks'
+
+interface ProtectedRouteProps {
+  redirectTo?: string
+}
+
+export function ProtectedRoute({ redirectTo = '/account/login' }: ProtectedRouteProps) {
+  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated)
+
+  if (!isAuthenticated) {
+    return <Navigate to={redirectTo} replace />
+  }
+
+  return <Outlet />
+}
+
+
+--- src/shared/components/AppLayout.tsx ---
+import { NavLink, Outlet } from 'react-router-dom'
+import { useAppDispatch, useAppSelector } from '../../app/hooks'
+import { logout } from '../../features/auth/authSlice'
+import './layout.css'
+
+export function AppLayout() {
+  const dispatch = useAppDispatch()
+  const cartCount = useAppSelector((state) =>
+    state.cart.items.reduce((sum, item) => sum + item.quantity, 0),
+  )
+  const user = useAppSelector((state) => state.auth.user)
+
+  return (
+    <div className="app-shell">
+      <div className="ambient ambient-one" aria-hidden />
+      <div className="ambient ambient-two" aria-hidden />
+      <div className="ambient ambient-three" aria-hidden />
+      <header className="topbar">
+        <h1 className="brand">
+          <span className="brand-orb" />
+          AdvancedFronted Final
+        </h1>
+        <nav className="main-nav">
+          <NavLink className="nav-link" to="/shop">
+            Shop
+          </NavLink>
+          <NavLink className="nav-link" to="/cart">
+            Cart ({cartCount})
+          </NavLink>
+          {user ? (
+            <NavLink className="nav-link" to="/orders">
+              Orders
+            </NavLink>
+          ) : null}
+          {user ? (
+            <NavLink className="nav-link" to="/account/profile">
+              Profile
+            </NavLink>
+          ) : (
+            <>
+              <NavLink className="nav-link" to="/account/login">
+                Login
+              </NavLink>
+              <NavLink className="nav-link" to="/account/register">
+                Register
+              </NavLink>
+            </>
+          )}
+        </nav>
+        {user && (
+          <button className="ghost" onClick={() => dispatch(logout())}>
+            Sign out
+          </button>
+        )}
+      </header>
+      <main className="content-wrap">
+        <Outlet />
+      </main>
+    </div>
+  )
+}
+
+
+--- src/shared/components/__tests__/ProtectedRoute.test.tsx ---
+import { configureStore } from '@reduxjs/toolkit'
+import { render, screen } from '@testing-library/react'
+import { Provider } from 'react-redux'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { describe, expect, it } from 'vitest'
+import { authReducer } from '../../../features/auth/authSlice'
+import { cartReducer } from '../../../features/cart/cartSlice'
+import { productsReducer } from '../../../features/products/productsSlice'
+import { ProtectedRoute } from '../ProtectedRoute'
+
+function createTestStore(isAuthenticated: boolean) {
+  return configureStore({
+    reducer: {
+      auth: authReducer,
+      cart: cartReducer,
+      products: productsReducer,
+    },
+    preloadedState: {
+      auth: {
+        user: isAuthenticated ? { id: '1', name: 'User', email: 'nurkhat@example.com' } : null,
+        isAuthenticated,
+        status: 'idle' as const,
+        error: null,
+      },
+      cart: { items: [] },
+      products: { items: [], selected: null, status: 'idle' as const, error: null },
+    },
+  })
+}
+
+describe('ProtectedRoute', () => {
+  it('redirects unauthenticated users to login page', () => {
+    const store = createTestStore(false)
+
+    render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={['/private']}>
+          <Routes>
+            <Route element={<ProtectedRoute />}>
+              <Route path="/private" element={<div>Private content</div>} />
+            </Route>
+            <Route path="/account/login" element={<div>Login page</div>} />
+          </Routes>
+        </MemoryRouter>
+      </Provider>,
+    )
+
+    expect(screen.getByText('Login page')).toBeInTheDocument()
+  })
+})
+
+
+--- src/data/mockDb.ts ---
+import type { Product } from '../shared/types/models'
+
+export const mockProducts: Product[] = [
+  {
+    id: 'p-1',
+    title: 'Aurora Mechanical Keyboard',
+    description: 'Hot-swappable keyboard with silent switches and per-key RGB.',
+    price: 149,
+    category: 'Peripherals',
+    image: 'https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?w=900&auto=format&fit=crop&q=60',
+    rating: 4.8,
+    stock: 12,
+  },
+  {
+    id: 'p-2',
+    title: 'Nebula 34 Ultrawide Monitor',
+    description: '34-inch IPS ultrawide display with 144Hz refresh rate.',
+    price: 499,
+    category: 'Displays',
+    image: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=900&auto=format&fit=crop&q=60',
+    rating: 4.6,
+    stock: 8,
+  },
+  {
+    id: 'p-3',
+    title: 'Pulse Wireless Mouse',
+    description: 'Ergonomic wireless mouse with customizable side buttons.',
+    price: 79,
+    category: 'Peripherals',
+    image: 'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=900&auto=format&fit=crop&q=60',
+    rating: 4.5,
+    stock: 20,
+  },
+  {
+    id: 'p-4',
+    title: 'Vertex USB-C Dock',
+    description: '11-in-1 dock with dual 4K output and 100W pass-through.',
+    price: 129,
+    category: 'Accessories',
+    image: 'https://images.unsplash.com/photo-1587033411391-5d9e51cce126?w=900&auto=format&fit=crop&q=60',
+    rating: 4.2,
+    stock: 15,
+  },
+  {
+    id: 'p-5',
+    title: 'Echo Studio Headset',
+    description: 'Closed-back headset with low-latency wireless mode.',
+    price: 199,
+    category: 'Audio',
+    image: 'https://images.unsplash.com/photo-1583394838336-acd977736f90?w=900&auto=format&fit=crop&q=60',
+    rating: 4.7,
+    stock: 10,
+  },
+  {
+    id: 'p-6',
+    title: 'Flux Laptop Stand',
+    description: 'Aluminum stand with adjustable height and cable routing.',
+    price: 59,
+    category: 'Accessories',
+    image: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=900&auto=format&fit=crop&q=60',
+    rating: 4.3,
+    stock: 24,
+  },
+  {
+    id: 'p-7',
+    title: 'Nova Noise-Cancel Earbuds',
+    description: 'Compact earbuds with adaptive ANC and 30-hour battery case.',
+    price: 139,
+    category: 'Audio',
+    image: 'https://images.unsplash.com/photo-1606220838315-056192d5e927?w=900&auto=format&fit=crop&q=60',
+    rating: 4.4,
+    stock: 27,
+  },
+  {
+    id: 'p-8',
+    title: 'Atlas 4K Webcam',
+    description: '4K streaming webcam with auto framing and dual microphones.',
+    price: 169,
+    category: 'Peripherals',
+    image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=900&auto=format&fit=crop&q=60',
+    rating: 4.5,
+    stock: 14,
+  },
+  {
+    id: 'p-9',
+    title: 'Orbit Portable SSD 1TB',
+    description: 'USB 3.2 portable SSD with up to 1,050 MB/s read speed.',
+    price: 119,
+    category: 'Storage',
+    image: 'https://images.unsplash.com/photo-1597852074816-d933c7d2b988?w=900&auto=format&fit=crop&q=60',
+    rating: 4.7,
+    stock: 31,
+  },
+  {
+    id: 'p-10',
+    title: 'Helix Desk Microphone',
+    description: 'Cardioid USB microphone for streaming and meetings.',
+    price: 109,
+    category: 'Audio',
+    image: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=900&auto=format&fit=crop&q=60',
+    rating: 4.3,
+    stock: 19,
+  },
+  {
+    id: 'p-11',
+    title: 'Aero Mesh Wi-Fi Router',
+    description: 'Wi-Fi 6 router with mesh extension support and app control.',
+    price: 189,
+    category: 'Networking',
+    image: 'https://images.unsplash.com/photo-1647427060118-4911c9821b82?w=900&auto=format&fit=crop&q=60',
+    rating: 4.2,
+    stock: 9,
+  },
+  {
+    id: 'p-12',
+    title: 'Prism Vertical Mouse',
+    description: 'Ergonomic vertical mouse designed to reduce wrist strain.',
+    price: 69,
+    category: 'Peripherals',
+    image: 'https://images.unsplash.com/photo-1613141412501-9012977f1969?w=900&auto=format&fit=crop&q=60',
+    rating: 4.1,
+    stock: 34,
+  },
+  {
+    id: 'p-13',
+    title: 'Titan Thunderbolt Hub',
+    description: 'High-bandwidth hub with HDMI, Ethernet, SD, and USB-A/C.',
+    price: 159,
+    category: 'Accessories',
+    image: 'https://images.unsplash.com/photo-1625948515291-69613efd103f?w=900&auto=format&fit=crop&q=60',
+    rating: 4.4,
+    stock: 18,
+  },
+  {
+    id: 'p-14',
+    title: 'Cascade 27 QHD Monitor',
+    description: '27-inch QHD IPS monitor with HDR support and 165Hz refresh.',
+    price: 329,
+    category: 'Displays',
+    image: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=900&auto=format&fit=crop&q=60',
+    rating: 4.6,
+    stock: 11,
+  },
+  {
+    id: 'p-15',
+    title: 'Drift RGB Mousepad XL',
+    description: 'Extended mousepad with edge RGB and anti-slip base.',
+    price: 39,
+    category: 'Accessories',
+    image: 'https://images.unsplash.com/photo-1625842268584-8f3296236761?w=900&auto=format&fit=crop&q=60',
+    rating: 4.0,
+    stock: 42,
+  },
+  {
+    id: 'p-16',
+    title: 'Comet USB-C Charger 120W',
+    description: 'GaN fast charger with 3 ports and smart power distribution.',
+    price: 89,
+    category: 'Accessories',
+    image: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=900&auto=format&fit=crop&q=60',
+    rating: 4.5,
+    stock: 26,
+  },
+]
+
+export const validPromoCodes = new Set(['AF10', 'FREESHIP', 'STUDENT'])
+
+export const takenEmails = new Set(['existing@shop.dev', 'admin@shop.dev'])
+
